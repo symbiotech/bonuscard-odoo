@@ -1,0 +1,44 @@
+#
+msgid ""
+msgstr ""
+"Language: sv_SE\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: bonuscard_pos_order_to_sale_order
+#: code:bonuscard_pos_order_to_sale_order/models/sale_order.py:0
+msgid ""
+"Bonuscard transaction %(transaction)s is still pending after POS sale-order "
+"conversion. Finalization or cancellation could not be confirmed."
+msgstr ""
+"Bonuscard-transaktionen %(transaction)s är fortfarande öppen efter att "
+"kassaordern omvandlades till en försäljningsorder. Slutförande eller "
+"annullering kunde inte bekräftas."
+
+#. module: bonuscard_pos_order_to_sale_order
+#: code:bonuscard_pos_order_to_sale_order/models/sale_order.py:0
+msgid "Cannot record the pending Bonuscard transaction."
+msgstr "Den öppna Bonuscard-transaktionen kunde inte registreras."
+
+#. module: bonuscard_pos_order_to_sale_order
+#. odoo-javascript
+#: code:bonuscard_pos_order_to_sale_order/static/src/js/settle_sale_order_bonuscard.js:0
+msgid ""
+"Sales order created. Bonuscard is still pending, and its reference could not"
+" be saved. Give this transaction reference to a manager: %s"
+msgstr ""
+"Försäljningsordern har skapats. Bonuscard-transaktionen är fortfarande öppen"
+" och referensen kunde inte sparas. Lämna transaktionsreferensen till en "
+"ansvarig: %s"
+
+#. module: bonuscard_pos_order_to_sale_order
+#. odoo-javascript
+#: code:bonuscard_pos_order_to_sale_order/static/src/js/settle_sale_order_bonuscard.js:0
+msgid ""
+"Sales order created. Bonuscard is still pending. The transaction reference "
+"was saved in the sales order chatter."
+msgstr ""
+"Försäljningsordern har skapats. Bonuscard-transaktionen är fortfarande "
+"öppen. Transaktionsreferensen sparades i försäljningsorderns logg."

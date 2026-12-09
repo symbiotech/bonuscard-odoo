@@ -1,6 +1,6 @@
 {
     "name": "Bonuscard Connector",
-    "version": "19.0.1.0.1",
+    "version": "20.0.1.0.0",
     "category": "Point of Sale",
     "summary": "Bonuscard loyalty and discount integration for Odoo POS",
     "author": "symbiotech",
@@ -13,7 +13,7 @@
     ],
     "data": [
         "security/security.xml",
-        "security/ir.model.access.csv",
+        "security/ir.access.csv",
         "data/bonuscard_bulk_prefetch_cron.xml",
         "data/bonuscard_catalog_probe_cron.xml",
         "data/product_server_actions.xml",

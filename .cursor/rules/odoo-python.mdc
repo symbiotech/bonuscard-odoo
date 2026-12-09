@@ -1,5 +1,5 @@
 ---
-description: Odoo 19 Python conventions and test patterns for bonuscard_odoo
+description: Odoo 20 Python conventions and test patterns for bonuscard_odoo
 globs: "**/*.py"
 alwaysApply: false
 ---
@@ -15,7 +15,7 @@ Follow conventions in `.github/copilot-instructions.md` and existing repo code.
 - **Pylint**: must pass `.pylintrc-mandatory`. Avoid `# noqa` / pylint disables unless justified.
 - **XML** (in Python-adjacent changes): all `<record>` tags need `id`; pass `oca-checks-odoo-module`.
 
-## Odoo 19 Specifics
+## Odoo specifics
 
 - `res.partner` has `phone` only — no `mobile` field.
 - Security: `res.groups` membership via `user_ids`; default memberships in `noupdate="1"` data.

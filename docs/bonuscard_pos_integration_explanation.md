@@ -68,10 +68,11 @@ This document explains how the Bonuscard POS integration works in the `bonuscard
    - If finalization fails after payment, the POS attempts cancel as a fallback before showing a sticky warning
    - If the cancel fallback succeeds, the transaction fields are cleared and the backend audit state is stored as `failed`
    - If finalization and the cancel fallback both fail, the transaction fields are kept and a sticky warning is shown so the loyalty lock can be recovered manually
-   - **Customer Account / Actions → sale order** (`pos_order_to_sale_order`): no `pos.order` is synced, so `preSyncAllOrders` never runs. The companion module `bonuscard_pos_order_to_sale_order` (auto-installed when both parents are present) calls `_applyBonuscardAuditAfterPayment` after a *new* `finalizeSaleOrderFromPos` conversion (Customer Account on validate) and after Actions → Create Sale Order (before `removeOrder`, so a pending Validate is Finalized/released instead of Cancelled on delete).
+   - With the [companion bridge](../bonuscard_pos_order_to_sale_order/README.rst), Customer Account conversions settle the pending transaction after a new successful `OrderPaymentValidation.convertSaleOrderFromPos()` call, before Odoo shows the Feedback Screen. Actions → Create Sale Order settles it after creation and before removing the cart. Both paths reuse `_applyBonuscardAuditAfterPayment` without starting a new validation.
+   - If the conversion succeeded but settlement is still pending, the bridge records the transaction reference in an internal note on the sales order. If recording fails, it displays the reference to the cashier instead. It does not retry the sale or block the register.
 
 6. Cancel or rollback flows
-   - `PosStore.onClickBackButton()` (only when on the Payment Screen), `onDeleteOrder()`, `closePos()`, `addNewOrder()`, and `setOrder()` cancel pending Bonuscard transactions on the order being left behind
+   - `PosStore.onClickBackButton()` (only when the router's `currentScreen()` is `"PaymentScreen"`), `onDeleteOrder()`, `closePos()`, `addNewOrder()`, and `setOrder()` cancel pending Bonuscard transactions on the order being left behind.
    - `setPartnerToCurrentOrder` cancels an open transaction **before** changing the partner; if cancel fails, the partner change is blocked to avoid orphaning the Bonuscard lock
    - All cancel paths call `bonuscard.api.service.cancel_purchase_for_pos`
    - Pre-payment cancel paths clear the full local Bonuscard purchase state, including discount lines (`_clearBonuscardPurchaseState`)
@@ -108,7 +109,7 @@ This document explains how the Bonuscard POS integration works in the `bonuscard
   - When status is written for a contact, the same status is also written to its commercial partner if both share the same phone number
   - `_filter_bonuscard_customers_for_pos_query` accepts recruitment-code, internal-id, app-barcode, phone (national / trunk-0 / E.164 equivalent via `_phones_equivalent`), or email matches for POS import; short fuzzy single API hits are rejected
   - Adds `action_register_to_bonuscard`, `action_refresh_bonuscard_status`, and `action_clear_bonuscard_link`
-  - Adds `import_partner_from_bonuscard_for_pos` to create or link an Odoo partner from Bonuscard when POS search finds no local match; requires a recruitment-code, internal-id/app-barcode, phone, or email match on the Bonuscard API result (app barcodes also retry SearchCustomers with the extracted id)
+  - Adds `import_partner_from_bonuscard_for_pos` to create or link an Odoo partner from Bonuscard when POS search finds no local match; requires a recruitment-code, internal-id/app-barcode, phone, or email match on the Bonuscard API result (app barcodes also retry SearchCustomers with the extracted id). It returns the partner and related fiscal position through the POS data serializers.
   - Adds `action_bulk_prefetch_bonuscard_status` to prefetch linking in batches (used by the cron job and the connection form button)
 
 - `product.product` extension

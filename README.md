@@ -1,12 +1,16 @@
 # Bonuscard Connector
 
 [![License: LGPL-3](https://img.shields.io/badge/License-LGPL--3-blue.svg)](https://www.gnu.org/licenses/lgpl-3.0)
-[![Odoo 19](https://img.shields.io/badge/Odoo-19.0-purple)](https://www.odoo.com)
+[![Odoo 20](https://img.shields.io/badge/Odoo-20.0-purple)](https://www.odoo.com)
 
 ## Description
 
-Bonuscard Connector is an Odoo 19 addon that integrates Odoo POS with the
-Bonuscard API for loyalty and discount workflows.
+Bonuscard Connector integrates Odoo POS with the Bonuscard API for loyalty and
+discount workflows. Use the `20.0` branch for Odoo 20 and the `19.0` branch for
+Odoo 19. The optional POS-to-Sales bridge on `20.0` requires the Odoo 20
+port of `pos_order_to_sale_order` from [symbiotech/pos#2](https://github.com/symbiotech/pos/pull/2).
+The [bridge setup guide](bonuscard_pos_order_to_sale_order/README.rst) explains
+which revision to use.
 
 ## Canonical Docs
 
@@ -33,7 +37,7 @@ If content overlaps, update the module README first and link to it from here.
 1. Clone this repository into your Odoo addons path:
 
    ```bash
-   git clone https://github.com/symbiotech/bonuscard-odoo.git
+   git clone --branch 20.0 https://github.com/symbiotech/bonuscard-odoo.git
    ```
 
 2. Restart your Odoo server and update the module list.
@@ -64,14 +68,14 @@ Configuration and functional usage are documented in
 | Bulk partner prefetch (cron + manual) | Done |
 | Bonuscard audit fields on POS orders | Done |
 | ActivateDiscountCode | Done |
-| Companion: Finalize on POS → sale order | Done |
+| Companion: Finalize on POS → sale order | Available with the matching POS-to-Sales dependency |
 | Sales report import | Planned |
 
 ## Development Setup
 
-This addon is an Odoo 19 module that runs against your main Odoo installation.
 Use `LOCAL_SETUP.example.md` as the committed template, then create your local
-`LOCAL_SETUP.md` from it with machine-specific paths.
+`LOCAL_SETUP.md` with the paths to your Odoo 20 checkout and test database.
+Installing the addon does not migrate an Odoo database between major versions.
 
 ## Contributing
 
@@ -80,7 +84,8 @@ testing expectations, and pull request checklist.
 
 ### Prerequisites
 
-- Odoo 19.0 source code with a configured Python environment
+- Odoo 20.0 source code with a Python environment using that branch's
+  requirements (Python 3.12 or newer and PostgreSQL 16 or newer)
 - `uv` installed on your machine for dependency and tool management
 
 ### One-Time Setup
@@ -119,19 +124,19 @@ python -m odoo \
   -c odoo.conf \
   -d your_db \
   -i bonuscard_odoo \
-  --without-demo=all \
+  --without-demo=True \
   --stop-after-init
 ```
 
 Ensure `odoo.conf` includes this addon's **parent directory** (the repo root, not the addon folder itself) in `addons_path`. Example:
 
 ```
-addons_path = C:\XXX\odoo\19.0\odoo\addons,C:\XXX\odoo_dev\bonuscard_odoo
+addons_path = C:\XXX\odoo\20.0\odoo\addons,C:\XXX\odoo\20.0\addons,C:\XXX\odoo_dev\bonuscard_odoo
 ```
 
 ### Code Quality
 
-This repository follows Odoo 19 and OCA coding standards enforced by pre-commit hooks.
+This branch follows Odoo 20 and OCA coding standards enforced by pre-commit hooks.
 
 **Tools:**
 

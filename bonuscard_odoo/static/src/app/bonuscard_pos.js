@@ -1098,7 +1098,7 @@ patch(PosStore.prototype, {
     },
 
     async onClickBackButton() {
-        if (this.router.state.current === "PaymentScreen") {
+        if (this.router.currentScreen() === "PaymentScreen") {
             const order = this.getOrder();
             if (this._bonuscardPendingTransactionId(order)) {
                 await this._releaseBonuscardTransactionIfPending(order, {

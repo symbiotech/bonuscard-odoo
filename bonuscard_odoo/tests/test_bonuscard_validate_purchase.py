@@ -263,7 +263,11 @@ class TestBonuscardValidatePurchase(TransactionCase):
 
     def test_bonuscard_api_service_denies_read_access_for_regular_users(self):
         user = self.env["res.users"].create(
-            {"name": "Regular User", "login": "regular_user@example.com"}
+            {
+                "name": "Regular User",
+                "login": "regular_user@example.com",
+                "group_ids": [(6, 0, [self.env.ref("base.group_user").id])],
+            }
         )
         self.assertFalse(self.service.with_user(user).has_access("read"))
 

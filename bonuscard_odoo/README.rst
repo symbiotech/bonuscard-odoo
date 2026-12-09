@@ -32,13 +32,17 @@ Features
 * Activate discount codes from the POS Actions menu (``ActivateDiscountCode``), with purchase-time fallback when a code cannot be pre-registered
 * Automatic discount application in POS after validation
 * Bonuscard audit fields stored on POS orders (validated/finalized/skipped/failed), even when discount is 0
-* Companion module ``bonuscard_pos_order_to_sale_order`` finalizes Bonuscard when ``pos_order_to_sale_order`` creates a sale order (Customer Account on validate or Actions → Create Sale Order; auto-install)
+* Optional POS-to-Sales bridge to settle a pending Bonuscard transaction after successful sale-order conversion
 * Product catalog status on ``product.product`` to control which lines are sent to Bonuscard
 * Bulk list actions to mark products as in or not in the Bonuscard catalog
 * Scheduled + manual bulk prefetch of Bonuscard customer links (phone → email → optional name fallback) to reduce POS lookup requests
 
 Installation
 ============
+
+This branch targets Odoo 20.0. Use the ``19.0`` branch for Odoo 19.
+The optional POS-to-Sales bridge requires the Odoo 20 port of
+``pos_order_to_sale_order``. See the companion README for the dependency revision.
 
 1. Add this repository to your Odoo addons path.
 2. Restart Odoo and update the module list.
@@ -235,12 +239,14 @@ The POS integration supports:
 * ``ValidatePurchase`` before payment and after order changes
 * ``FinalizePurchase`` during ``preSyncAllOrders``, immediately before the
   paid order is synced to the backend (retried once on failure)
-* When ``pos_order_to_sale_order`` creates a sale order without a ``pos.order``
-  sync (Customer Account on validate, or Actions → Create Sale Order), companion
-  module ``bonuscard_pos_order_to_sale_order`` finalizes via the same
-  post-payment helper (auto-installed when both parents are present)
 * ``CancelPurchase`` when the order is aborted, the customer is changed, the
   order is deleted, or the POS session is closed
+
+With the optional bridge installed, Customer Account and Actions → Create Sale
+Order conversions finalize or release an already-pending Bonuscard transaction
+after a successful conversion. They do not start a new Bonuscard validation.
+If settlement remains pending, the bridge records the transaction reference
+on the sales order for investigation and lets the cashier continue.
 
 ``FinalizePurchase`` runs in ``preSyncAllOrders`` so Bonuscard audit fields
 (``bonuscard_state``, ``bonuscard_finalized_at``, and related values) are

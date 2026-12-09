@@ -928,7 +928,15 @@ class ResPartner(models.Model):
             note=self.env._('Imported from Bonuscard using "%s".', query),
         )
 
-        return self.get_new_partner(config_id, [("id", "=", partner.id)], 0)
+        # Use the caller's access and the shared POS serializers; Odoo 20
+        # removed the partner-specific search RPC.
+        partners = self.search([("id", "=", partner.id)])
+        return {
+            "res.partner": self._load_pos_data_read(partners, config),
+            "account.fiscal.position": self.env[
+                "account.fiscal.position"
+            ]._load_pos_data_read(partners.fiscal_position_id, config),
+        }
 
     @api.model
     def get_bonuscard_status_for_pos(self, partner_id):

@@ -61,6 +61,7 @@ class TestResPartnerBonuscard(TransactionCase):
                 {
                     "name": "Bonuscard Test Cash",
                     "journal_id": cash_journal.id,
+                    "type": cash_journal.type,
                 }
             )
         return cls.env["pos.config"].create(

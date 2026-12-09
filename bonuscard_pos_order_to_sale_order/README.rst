@@ -12,7 +12,7 @@ This module reuses Bonuscard's ``_applyBonuscardAuditAfterPayment``
 (FinalizePurchase, or release/Cancel when there is nothing to finalize) after:
 
 * **Customer Account on validate** — patches
-  ``OrderPaymentValidation.finalizeSaleOrderFromPos`` after a *new* successful
+  ``OrderPaymentValidation.convertSaleOrderFromPos`` after a *new* successful
   conversion.
 * **Actions → Create Sale Order** — wraps the shared create helper so Finalize
   runs *before* ``removeOrder`` (one-shot button and popup). Otherwise a pending
@@ -21,12 +21,24 @@ This module reuses Bonuscard's ``_applyBonuscardAuditAfterPayment``
 Neither path starts ValidatePurchase by itself; they only Finalize/release when
 a pending transaction already exists on the cart.
 
+If Bonuscard settlement cannot be confirmed after conversion, the sales order
+remains created and the cashier can continue. The bridge records the pending
+transaction reference in an internal note on the sales order for investigation.
+If the note cannot be saved, the cashier sees the reference to give to a manager.
+There is no automatic retry or replay from the sales order.
+
 Installation
 ============
 
-* Depends on ``bonuscard_odoo`` and ``pos_order_to_sale_order``.
-* ``auto_install`` is enabled: installs automatically when both parents are
-  present.
+The core Bonuscard addon does not require this bridge. On ``20.0``, use
+the Odoo 20 port of ``pos_order_to_sale_order`` from
+`symbiotech/pos#2 <https://github.com/symbiotech/pos/pull/2>`_. The
+`test workflow <../.github/workflows/tests.yml>`_ pins the exact dependency
+commit tested by Bonuscard. Check out that commit and include the directory
+containing ``pos_order_to_sale_order`` in Odoo's addons path.
+
+The bridge auto-installs when both ``bonuscard_odoo`` and
+``pos_order_to_sale_order`` are installed.
 
 When it activates
 =================

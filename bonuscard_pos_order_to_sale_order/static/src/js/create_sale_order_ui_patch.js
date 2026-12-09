@@ -22,13 +22,11 @@ export function applyBonuscardCreateSaleOrderUiPatches(patchFn = patch, deps = {
 
     if (CreateOrderButton?.prototype) {
         patchFn(CreateOrderButton.prototype, {
-            async onClick(ev) {
+            async onClick() {
                 const orderState = getDefaultState(this.pos.config);
                 if (orderState) {
-                    ev.stopPropagation();
                     await createWithAudit(this.pos, this.orm, this.ui, orderState);
-                    this.props.close?.();
-                    return;
+                    return this.env.dialogData.close();
                 }
                 return super.onClick(...arguments);
             },

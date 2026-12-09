@@ -9,7 +9,7 @@ Canonical instructions: `.github/copilot-instructions.md` (read for full detail)
 
 ## Product
 
-Odoo 19 addon integrating POS with Bonuscard (loyalty/discount). Primary surface:
+Odoo 20 addon integrating POS with Bonuscard (loyalty/discount). Primary surface:
 Point of Sale. Purchase lifecycle: ValidatePurchase → FinalizePurchase / CancelPurchase.
 
 ## Architecture

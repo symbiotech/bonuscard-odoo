@@ -157,6 +157,7 @@ class TestBonuscardIntegration(TransactionCase):
                 {
                     "name": "Bonuscard Integration Cash",
                     "journal_id": cash_journal.id,
+                    "type": cash_journal.type,
                 }
             )
         return self.env["pos.config"].create(

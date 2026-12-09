@@ -10,7 +10,7 @@ from odoo.addons.bonuscard_odoo.models.bonuscard_instance import (
     _CTX_SKIP_CURRENT_ENFORCEMENT,
 )
 from odoo.exceptions import UserError, ValidationError
-from odoo.tests import TransactionCase, tagged
+from odoo.tests import TransactionCase, new_test_user, tagged
 
 
 @tagged("post_install", "-at_install")
@@ -19,6 +19,24 @@ class TestBonuscardInstance(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.instance_model = cls.env["bonuscard.connector.instance"]
+
+    def test_connector_access_by_group(self):
+        operations = ("create", "read", "write", "unlink")
+        for role, group, expected in (
+            ("internal", "base.group_user", set()),
+            (
+                "user",
+                "bonuscard_odoo.bonuscard_odoo_group_user",
+                {"create", "read", "write"},
+            ),
+            ("manager", "bonuscard_odoo.bonuscard_odoo_group_manager", set(operations)),
+        ):
+            with self.subTest(role=role):
+                user = new_test_user(self.env, login=f"connector-{role}", groups=group)
+                connector = self.instance_model.with_user(user)
+                self.assertEqual(
+                    {op for op in operations if connector.has_access(op)}, expected
+                )
 
     def test_create_connection(self):
         record = self.instance_model.create(

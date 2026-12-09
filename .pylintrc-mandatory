@@ -7,7 +7,7 @@ manifest-required-authors=symbiotech
 manifest-required-keys=license
 manifest-deprecated-keys=description,active
 license-allowed=LGPL-3
-valid-odoo-versions=19.0
+valid-odoo-versions=20.0
 
 [MESSAGES CONTROL]
 disable=all

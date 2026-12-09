@@ -2,94 +2,59 @@
 
 import { describe, expect, test } from "@odoo/hoot";
 import OrderPaymentValidation from "@point_of_sale/app/utils/order_payment_validation";
-import { patchWithCleanup } from "@web/../tests/web_test_helpers";
-import { applyBonuscardSaleOrderBridgePatch } from "@bonuscard_pos_order_to_sale_order/js/order_payment_validation_patch";
+import "@bonuscard_pos_order_to_sale_order/js/order_payment_validation_patch";
 
-/**
- * Inner mock of OCA finalizeSaleOrderFromPos so the bridge's ``super`` is
- * deterministic without loading the full POS / OCA stack.
- */
-function applyMockFinalizeSaleOrderFromPos(behavior) {
-    patchWithCleanup(OrderPaymentValidation.prototype, {
-        async finalizeSaleOrderFromPos() {
-            return behavior(this);
-        },
-    });
-}
-
-function makeValidation({ order, applyAudit }) {
-    // OrderPaymentValidation.order is a getter over pos.models — do not assign it.
-    const validation = Object.create(OrderPaymentValidation.prototype);
-    validation.orderUuid = "test-order-uuid";
-    validation.pos = {
-        models: {
-            "pos.order": {
-                getBy: (_field, uuid) =>
-                    uuid === validation.orderUuid ? order : undefined,
-            },
-        },
-        _applyBonuscardAuditAfterPayment: applyAudit,
+function makeValidation({ fail = false } = {}) {
+    const calls = [];
+    const order = {
+        uuid: "bridge-order",
+        session_id: { id: 1 },
+        uiState: {},
+        getPartner: () => ({ id: 1 }),
+        getOrderlines: () => [],
     };
-    return validation;
+    const validation = Object.create(OrderPaymentValidation.prototype);
+    validation.orderUuid = order.uuid;
+    validation.handleValidationError = () => calls.push("error");
+    validation.pos = {
+        models: { "pos.order": { getBy: () => order } },
+        config: {
+            iface_create_sale_order_default: "confirmed",
+            iface_create_confirmed_sale_order: true,
+        },
+        data: {
+            async call() {
+                calls.push("convert");
+                if (fail) {
+                    throw new Error("Conversion failed");
+                }
+                return { sale_order_id: 42 };
+            },
+        },
+        removePendingOrder: () => calls.push("dequeue"),
+        forgetConvertedOrderFromIndexedDB: async () => calls.push("forget"),
+        _bonuscardPendingTransactionId: () => false,
+        _applyBonuscardAuditAfterPayment: async (convertedOrder) => {
+            expect(convertedOrder).toBe(order);
+            expect(convertedOrder.uiState.saleOrderId).toBe(42);
+            calls.push("audit");
+        },
+    };
+    return { validation, order, calls };
 }
 
-describe("bonuscard_pos_order_to_sale_order OrderPaymentValidation", () => {
-    test("calls Bonuscard audit after a new sale-order conversion", async () => {
-        applyMockFinalizeSaleOrderFromPos((validation) => {
-            validation.order.uiState.saleOrderConverted = true;
-            return true;
-        });
-        applyBonuscardSaleOrderBridgePatch(patchWithCleanup);
-
-        const order = { uiState: {} };
-        const audited = [];
-        const validation = makeValidation({
-            order,
-            applyAudit: async (o) => {
-                audited.push(o);
-            },
-        });
-
-        const result = await validation.finalizeSaleOrderFromPos();
-        expect(result).toBe(true);
-        expect(audited.length).toBe(1);
-        expect(audited[0]).toBe(order);
+describe("Bonuscard Customer Account conversion", () => {
+    test("audits only the first successful Odoo 20 sale-order conversion", async () => {
+        const { validation, calls } = makeValidation();
+        expect(await validation.convertSaleOrderFromPos()).toBe(true);
+        expect(await validation.convertSaleOrderFromPos()).toBe(true);
+        expect(calls).toEqual(["convert", "dequeue", "forget", "audit"]);
     });
 
-    test("does not call Bonuscard audit when already converted", async () => {
-        applyMockFinalizeSaleOrderFromPos(() => true);
-        applyBonuscardSaleOrderBridgePatch(patchWithCleanup);
-
-        const order = { uiState: { saleOrderConverted: true } };
-        let auditCalls = 0;
-        const validation = makeValidation({
-            order,
-            applyAudit: async () => {
-                auditCalls += 1;
-            },
-        });
-
-        const result = await validation.finalizeSaleOrderFromPos();
-        expect(result).toBe(true);
-        expect(auditCalls).toBe(0);
-    });
-
-    test("does not call Bonuscard audit when sale-order conversion fails", async () => {
-        applyMockFinalizeSaleOrderFromPos(() => false);
-        applyBonuscardSaleOrderBridgePatch(patchWithCleanup);
-
-        const order = { uiState: {} };
-        let auditCalls = 0;
-        const validation = makeValidation({
-            order,
-            applyAudit: async () => {
-                auditCalls += 1;
-            },
-        });
-
-        const result = await validation.finalizeSaleOrderFromPos();
-        expect(result).toBe(false);
+    test("does not audit or mark the POS order converted when the RPC fails", async () => {
+        const { validation, order, calls } = makeValidation({ fail: true });
+        expect(await validation.convertSaleOrderFromPos()).toBe(false);
         expect(order.uiState.saleOrderConverted).toBe(undefined);
-        expect(auditCalls).toBe(0);
+        expect(calls).toEqual(["convert", "error"]);
     });
 });
