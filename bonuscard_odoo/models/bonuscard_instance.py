@@ -251,6 +251,38 @@ class BonuscardConnectorInstance(models.Model):
                 )
 
     @api.model
+    def _load_bonuscard_access(self, grants):
+        """Load the same connector grants on Odoo 19 and 20."""
+        # Odoo 20 replaced ir.model.access permission flags with ir.access.
+        use_ir_access = "ir.access" in self.env
+        access = self.env["ir.access" if use_ir_access else "ir.model.access"]
+        model_id = self.env["ir.model"]._get_id(self._name)
+        records = []
+        for role, group_id, operations in grants:
+            values = {
+                "name": f"access.bonuscard.connector.instance.{role}",
+                "model_id": model_id,
+                "group_id": group_id,
+            }
+            if use_ir_access:
+                values["operation"] = operations
+            else:
+                values.update(
+                    perm_create="c" in operations,
+                    perm_read="r" in operations,
+                    perm_write="u" in operations,
+                    perm_unlink="d" in operations,
+                )
+            records.append(
+                {
+                    "xml_id": f"bonuscard_odoo.access_bonuscard_connector_instance_{role}",
+                    "noupdate": False,
+                    "values": values,
+                }
+            )
+        access._load_records(records, update=True)
+
+    @api.model
     def _map_odoo_lang_to_bc_culture(self, lang):
         """Map an Odoo lang code to a Bonuscard ``BC-Culture`` value.
 

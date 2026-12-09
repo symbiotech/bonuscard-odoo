@@ -5,8 +5,10 @@
 
 ## Description
 
-Bonuscard Connector is an Odoo 19 addon that integrates Odoo POS with the
-Bonuscard API for loyalty and discount workflows.
+Bonuscard Connector integrates Odoo 19.0 and 20.0 POS with the Bonuscard API
+for loyalty and discount workflows. The optional POS-to-Sales bridge is only
+supported on 19.0: it requires the OCA `pos_order_to_sale_order` addon, which
+is not available on the OCA `20.0` branch.
 
 ## Canonical Docs
 
@@ -69,9 +71,10 @@ Configuration and functional usage are documented in
 
 ## Development Setup
 
-This addon is an Odoo 19 module that runs against your main Odoo installation.
 Use `LOCAL_SETUP.example.md` as the committed template, then create your local
-`LOCAL_SETUP.md` from it with machine-specific paths.
+`LOCAL_SETUP.md` with the paths for the Odoo series you are testing. Use separate
+databases for 19.0 and 20.0; addon compatibility does not migrate an Odoo database
+between major versions.
 
 ## Contributing
 
@@ -80,7 +83,8 @@ testing expectations, and pull request checklist.
 
 ### Prerequisites
 
-- Odoo 19.0 source code with a configured Python environment
+- Odoo 19.0 or 20.0 source code with a Python environment using that branch's
+  requirements (Odoo 20.0 requires Python 3.12 or newer and PostgreSQL 16 or newer)
 - `uv` installed on your machine for dependency and tool management
 
 ### One-Time Setup
@@ -119,7 +123,7 @@ python -m odoo \
   -c odoo.conf \
   -d your_db \
   -i bonuscard_odoo \
-  --without-demo=all \
+  --without-demo=True \
   --stop-after-init
 ```
 

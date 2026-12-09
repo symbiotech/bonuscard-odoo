@@ -11,6 +11,13 @@
         <field name="implied_ids" eval="[(4, ref('bonuscard_odoo.bonuscard_odoo_group_user'))]"/>
     </record>
 
+    <function model="bonuscard.connector.instance" name="_load_bonuscard_access">
+        <value eval="[
+            ('user', ref('bonuscard_odoo_group_user'), 'cru'),
+            ('manager', ref('bonuscard_odoo_group_manager'), 'crud'),
+        ]"/>
+    </function>
+
     <data noupdate="1">
         <record id="bonuscard_odoo_group_manager" model="res.groups">
             <field name="user_ids" eval="[(4, ref('base.user_admin'))]"/>

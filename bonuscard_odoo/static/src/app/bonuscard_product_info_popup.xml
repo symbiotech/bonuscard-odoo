@@ -3,9 +3,9 @@
 
     <t t-name="bonuscard_odoo.ProductInfoPopupExtension" t-inherit="point_of_sale.ProductInfoPopup" t-inherit-mode="extension">
         <xpath expr="//div[hasclass('financials-order')]" position="after">
-            <div class="section-bonuscard mt-3 mb-4 pb-4 border-bottom text-start" t-if="showBonuscardCatalogStatus">
+            <div class="section-bonuscard mt-3 mb-4 pb-4 border-bottom text-start" t-if="this.showBonuscardCatalogStatus">
                 <h3 class="section-title">Bonuscard Catalog</h3>
-                <span t-attf-class="badge {{bonuscardCatalogBadgeClass}}" t-esc="bonuscardCatalogLabel"/>
+                <span t-attf-class="badge {{this.bonuscardCatalogBadgeClass}}" t-out="this.bonuscardCatalogLabel"/>
             </div>
         </xpath>
     </t>

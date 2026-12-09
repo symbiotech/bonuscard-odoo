@@ -20,20 +20,28 @@ Suggested placeholders:
 - Windows: `C:\dev\odoo\19.0`, `C:\dev\bonuscard_odoo`
 - Linux/macOS: `/home/you/dev/odoo/19.0`, `/home/you/dev/bonuscard_odoo`
 
+For Odoo 20.0, use the `20.0` source checkout, a separate virtual environment
+with that checkout's requirements, and a fresh database such as
+`bonuscard_dev_20`. Include both `<ODOO_SOURCE_PATH>/odoo/addons` and
+`<ODOO_SOURCE_PATH>/addons` in `--addons-path` when using a source checkout.
+Install `bonuscard_odoo` only; the optional POS-to-Sales bridge remains on 19.0.
+For headless JavaScript tests, install Chrome or Chromium and add
+`websocket-client` to the Odoo virtual environment.
+
 ## Quick Commands
 
 ### Install & Test Addon (Windows PowerShell)
 ```powershell
 cd <ODOO_SOURCE_PATH>
 & .\.venv\Scripts\activate.ps1
-python -m odoo -c odoo.conf -d bonuscard_dev -i bonuscard_odoo --without-demo=all --stop-after-init --addons-path "<ODOO_SOURCE_PATH>\odoo\addons,<ADDON_REPO_PATH>"
+python -m odoo -c odoo.conf -d bonuscard_dev -i bonuscard_odoo --without-demo=True --stop-after-init --addons-path "<ODOO_SOURCE_PATH>\odoo\addons,<ADDON_REPO_PATH>"
 ```
 
 ### Install & Test Addon (Linux/macOS Bash)
 ```bash
 cd <ODOO_SOURCE_PATH>
 source .venv/bin/activate
-python -m odoo -c odoo.conf -d bonuscard_dev -i bonuscard_odoo --without-demo=all --stop-after-init --addons-path "<ODOO_SOURCE_PATH>/odoo/addons,<ADDON_REPO_PATH>"
+python -m odoo -c odoo.conf -d bonuscard_dev -i bonuscard_odoo --without-demo=True --stop-after-init --addons-path "<ODOO_SOURCE_PATH>/odoo/addons,<ADDON_REPO_PATH>"
 ```
 
 ### Run Python Tests (Windows PowerShell)

@@ -1840,7 +1840,7 @@ test("onDeleteOrder retries cancel once before clearing transaction state", asyn
     expect(order.bonuscard_checkout_items).toBe(null);
     expect(order.bonuscard_partner_id).toBe(false);
     expect(deleted).toBe(true);
-    expect(order.uiState.displayed).toBe(false);
+    expect(store.getOpenOrders().includes(order)).toBe(false);
 });
 
 test("closePos keeps transaction state when cancel fails after retry", async () => {
@@ -1913,6 +1913,14 @@ test("closePos retries cancel once before clearing transaction state", async () 
     expect(order.bonuscard_partner_id).toBe(false);
 });
 
+function patchCurrentScreen(store, screen) {
+    if (store.router.currentScreen?.set) {
+        store.router.currentScreen.set(screen);
+    } else {
+        patchWithCleanup(store.router.state, { current: screen });
+    }
+}
+
 test("onClickBackButton clears Bonuscard transaction state after cancelling on PaymentScreen", async () => {
     const store = await setupPosEnv();
     const order = store.addNewOrder();
@@ -1938,7 +1946,7 @@ test("onClickBackButton clears Bonuscard transaction state after cancelling on P
         }
     });
 
-    patchWithCleanup(store.router.state, { current: "PaymentScreen" });
+    patchCurrentScreen(store, "PaymentScreen");
 
     await store.onClickBackButton();
 
@@ -1964,7 +1972,7 @@ test("onClickBackButton does not cancel when not on PaymentScreen", async () => 
         }
     });
 
-    patchWithCleanup(store.router.state, { current: "ProductScreen" });
+    patchCurrentScreen(store, "ProductScreen");
 
     await store.onClickBackButton();
 

@@ -24,6 +24,9 @@ a pending transaction already exists on the cart.
 Installation
 ============
 
+* Supported on Odoo 19.0 only. The OCA ``pos_order_to_sale_order`` dependency
+  is not available on the OCA 20.0 branch. The core Bonuscard addon does not
+  require the bridge.
 * Depends on ``bonuscard_odoo`` and ``pos_order_to_sale_order``.
 * ``auto_install`` is enabled: installs automatically when both parents are
   present.

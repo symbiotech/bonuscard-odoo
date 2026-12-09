@@ -37,3 +37,49 @@ jobs:
           name: Screenshots of failed JS tests
           path: /tmp/odoo_tests/**/screenshots/**
           if-no-files-found: ignore
+
+  test-odoo-20:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: odoo
+          POSTGRES_PASSWORD: odoo
+          POSTGRES_DB: postgres
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U odoo"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/checkout@v6
+        with:
+          repository: odoo/odoo
+          ref: "20.0"
+          path: odoo-source
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install Odoo dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libldap2-dev libpq-dev libsasl2-dev
+          python -m pip install -r odoo-source/requirements.txt websocket-client
+          google-chrome --version
+      - name: Install and test the core addon
+        working-directory: odoo-source
+        env:
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+          PGPASSWORD: odoo
+        run: |
+          python -m odoo \
+            --db_host=127.0.0.1 --db_port="$PGPORT" --db_user=odoo \
+            -d bonuscard_odoo20 -i bonuscard_odoo \
+            --addons-path="odoo/addons,addons,$GITHUB_WORKSPACE" \
+            --without-demo=True --stop-after-init \
+            --test-tags="bonuscard_odoo,-bonuscard_integration"

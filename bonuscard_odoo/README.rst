@@ -40,6 +40,9 @@ Features
 Installation
 ============
 
+The core addon supports Odoo 19.0 and 20.0. The optional POS-to-Sales bridge
+is supported on 19.0 only.
+
 1. Add this repository to your Odoo addons path.
 2. Restart Odoo and update the module list.
 3. Install **Bonuscard Connector** from Apps.

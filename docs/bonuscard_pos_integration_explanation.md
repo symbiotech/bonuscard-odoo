@@ -71,7 +71,7 @@ This document explains how the Bonuscard POS integration works in the `bonuscard
    - **Customer Account / Actions → sale order** (`pos_order_to_sale_order`): no `pos.order` is synced, so `preSyncAllOrders` never runs. The companion module `bonuscard_pos_order_to_sale_order` (auto-installed when both parents are present) calls `_applyBonuscardAuditAfterPayment` after a *new* `finalizeSaleOrderFromPos` conversion (Customer Account on validate) and after Actions → Create Sale Order (before `removeOrder`, so a pending Validate is Finalized/released instead of Cancelled on delete).
 
 6. Cancel or rollback flows
-   - `PosStore.onClickBackButton()` (only when on the Payment Screen), `onDeleteOrder()`, `closePos()`, `addNewOrder()`, and `setOrder()` cancel pending Bonuscard transactions on the order being left behind
+   - `PosStore.onClickBackButton()` (only when on the Payment Screen), `onDeleteOrder()`, `closePos()`, `addNewOrder()`, and `setOrder()` cancel pending Bonuscard transactions on the order being left behind. The back-button hook reads the active screen from the router API for the running Odoo series.
    - `setPartnerToCurrentOrder` cancels an open transaction **before** changing the partner; if cancel fails, the partner change is blocked to avoid orphaning the Bonuscard lock
    - All cancel paths call `bonuscard.api.service.cancel_purchase_for_pos`
    - Pre-payment cancel paths clear the full local Bonuscard purchase state, including discount lines (`_clearBonuscardPurchaseState`)
@@ -108,7 +108,7 @@ This document explains how the Bonuscard POS integration works in the `bonuscard
   - When status is written for a contact, the same status is also written to its commercial partner if both share the same phone number
   - `_filter_bonuscard_customers_for_pos_query` accepts recruitment-code, internal-id, app-barcode, phone (national / trunk-0 / E.164 equivalent via `_phones_equivalent`), or email matches for POS import; short fuzzy single API hits are rejected
   - Adds `action_register_to_bonuscard`, `action_refresh_bonuscard_status`, and `action_clear_bonuscard_link`
-  - Adds `import_partner_from_bonuscard_for_pos` to create or link an Odoo partner from Bonuscard when POS search finds no local match; requires a recruitment-code, internal-id/app-barcode, phone, or email match on the Bonuscard API result (app barcodes also retry SearchCustomers with the extracted id)
+  - Adds `import_partner_from_bonuscard_for_pos` to create or link an Odoo partner from Bonuscard when POS search finds no local match; requires a recruitment-code, internal-id/app-barcode, phone, or email match on the Bonuscard API result (app barcodes also retry SearchCustomers with the extracted id). It returns the partner and related fiscal position through the POS data serializers on both Odoo versions.
   - Adds `action_bulk_prefetch_bonuscard_status` to prefetch linking in batches (used by the cron job and the connection form button)
 
 - `product.product` extension
