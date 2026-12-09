@@ -3079,8 +3079,11 @@ function buildProductInfoPopupProps(store, productTemplate, overrides = {}) {
             costCurrency: "$ 0.00",
             marginCurrency: "$ 0.00",
             marginPercent: 0,
-            taxAmount: "$ 0.00",
-            taxName: "",
+            productTaxDetails: {
+                total_excluded_currency: 0,
+                total_included_currency: 0,
+                taxes_data: [],
+            },
             orderPriceWithoutTaxCurrency: "$ 0.00",
             orderCostCurrency: "$ 0.00",
             orderMarginCurrency: "$ 0.00",
