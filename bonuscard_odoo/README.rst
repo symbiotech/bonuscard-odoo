@@ -237,12 +237,11 @@ The POS integration supports:
 * ``ValidatePurchase`` before payment and after order changes
 * ``FinalizePurchase`` during ``preSyncAllOrders``, immediately before the
   paid order is synced to the backend (retried once on failure)
-* When ``pos_order_to_sale_order`` creates a sale order without a ``pos.order``
-  sync (Customer Account on validate, or Actions → Create Sale Order), companion
-  module ``bonuscard_pos_order_to_sale_order`` finalizes via the same
-  post-payment helper (auto-installed when both parents are present)
 * ``CancelPurchase`` when the order is aborted, the customer is changed, the
   order is deleted, or the POS session is closed
+
+Finalization when converting a POS order to a sale order requires the
+POS-to-Sales bridge, which is available on ``19.0`` only.
 
 ``FinalizePurchase`` runs in ``preSyncAllOrders`` so Bonuscard audit fields
 (``bonuscard_state``, ``bonuscard_finalized_at``, and related values) are

@@ -66,7 +66,7 @@ Configuration and functional usage are documented in
 | Bulk partner prefetch (cron + manual) | Done |
 | Bonuscard audit fields on POS orders | Done |
 | ActivateDiscountCode | Done |
-| Companion: Finalize on POS → sale order | Done |
+| Companion: Finalize on POS → sale order | Available on `19.0` only |
 | Sales report import | Planned |
 
 ## Development Setup
