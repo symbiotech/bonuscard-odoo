@@ -1913,14 +1913,6 @@ test("closePos retries cancel once before clearing transaction state", async () 
     expect(order.bonuscard_partner_id).toBe(false);
 });
 
-function patchCurrentScreen(store, screen) {
-    if (store.router.currentScreen?.set) {
-        store.router.currentScreen.set(screen);
-    } else {
-        patchWithCleanup(store.router.state, { current: screen });
-    }
-}
-
 test("onClickBackButton clears Bonuscard transaction state after cancelling on PaymentScreen", async () => {
     const store = await setupPosEnv();
     const order = store.addNewOrder();
@@ -1946,7 +1938,7 @@ test("onClickBackButton clears Bonuscard transaction state after cancelling on P
         }
     });
 
-    patchCurrentScreen(store, "PaymentScreen");
+    store.router.currentScreen.set("PaymentScreen");
 
     await store.onClickBackButton();
 
@@ -1972,7 +1964,7 @@ test("onClickBackButton does not cancel when not on PaymentScreen", async () => 
         }
     });
 
-    patchCurrentScreen(store, "ProductScreen");
+    store.router.currentScreen.set("ProductScreen");
 
     await store.onClickBackButton();
 

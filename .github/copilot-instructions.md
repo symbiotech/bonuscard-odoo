@@ -7,7 +7,7 @@
 
 ## Product Context
 
-- This repository is an Odoo 19 addon for integrating Odoo with the Bonuscard platform.
+- The `20.0` branch targets Odoo 20 for the Bonuscard integration. Use the `19.0` branch for Odoo 19.
 - Bonuscard is used for loyalty and discount handling in e-commerce and point-of-sale flows.
 - The API is designed around purchase validation before payment, purchase finalization after payment, and cancellation when a purchase is aborted.
 
@@ -83,7 +83,7 @@
 
 ## Coding Style and Linting
 
-This repository uses pre-commit hooks that enforce Odoo 19 and OCA coding standards.
+This repository uses pre-commit hooks that enforce Odoo 20 and OCA coding standards.
 The following rules apply when writing or modifying Python code:
 
 - **Formatting**: Use [ruff](https://docs.astral.sh/ruff/) for formatting and linting

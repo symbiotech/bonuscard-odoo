@@ -1,6 +1,6 @@
 # AI Agent Instructions
 
-This repository is an **Odoo 19 addon** integrating Point of Sale with the
+This branch targets **Odoo 20** and integrates Point of Sale with the
 Bonuscard loyalty/discount API.
 
 ## Canonical Instructions

@@ -32,7 +32,6 @@ Features
 * Activate discount codes from the POS Actions menu (``ActivateDiscountCode``), with purchase-time fallback when a code cannot be pre-registered
 * Automatic discount application in POS after validation
 * Bonuscard audit fields stored on POS orders (validated/finalized/skipped/failed), even when discount is 0
-* Companion module ``bonuscard_pos_order_to_sale_order`` finalizes Bonuscard when ``pos_order_to_sale_order`` creates a sale order (Customer Account on validate or Actions → Create Sale Order; auto-install)
 * Product catalog status on ``product.product`` to control which lines are sent to Bonuscard
 * Bulk list actions to mark products as in or not in the Bonuscard catalog
 * Scheduled + manual bulk prefetch of Bonuscard customer links (phone → email → optional name fallback) to reduce POS lookup requests
@@ -40,8 +39,8 @@ Features
 Installation
 ============
 
-The core addon supports Odoo 19.0 and 20.0. The optional POS-to-Sales bridge
-is supported on 19.0 only.
+This branch targets Odoo 20.0. Use the ``19.0`` branch for Odoo 19.
+The optional POS-to-Sales bridge is not installable on this branch.
 
 1. Add this repository to your Odoo addons path.
 2. Restart Odoo and update the module list.

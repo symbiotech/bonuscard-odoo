@@ -1,43 +1,11 @@
 name: Tests
 on:
   push:
-    branches: ["19.0", "19.0-*"]
+    branches: ["20.0", "20.0-*"]
   pull_request:
-    branches: ["19.0"]
+    branches: ["20.0"]
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    container:
-      image: ghcr.io/oca/oca-ci/py3.10-odoo19.0:latest
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_USER: odoo
-          POSTGRES_PASSWORD: odoo
-          POSTGRES_DB: odoo
-        options: >-
-          --health-cmd "pg_isready -U odoo -d odoo"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 10
-    steps:
-      - uses: actions/checkout@v6
-      - name: Install module
-        run: oca_install_addons
-      - name: Initialize test database
-        run: oca_init_test_database
-      - name: Run tests
-        run: oca_run_tests
-      - name: Upload screenshots from JS tests
-        uses: actions/upload-artifact@v4
-        if: failure()
-        with:
-          name: Screenshots of failed JS tests
-          path: /tmp/odoo_tests/**/screenshots/**
-          if-no-files-found: ignore
-
   test-odoo-20:
     runs-on: ubuntu-latest
     services:
@@ -83,3 +51,10 @@ jobs:
             --addons-path="odoo/addons,addons,$GITHUB_WORKSPACE" \
             --without-demo=True --stop-after-init \
             --test-tags="bonuscard_odoo,-bonuscard_integration"
+      - name: Upload screenshots from JS tests
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: Screenshots of failed JS tests
+          path: /tmp/odoo_tests/**/screenshots/**
+          if-no-files-found: ignore

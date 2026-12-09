@@ -1,6 +1,7 @@
 # Contributing to Bonuscard Connector
 
-Thanks for helping improve this Odoo 19 addon.
+Thanks for helping improve this Odoo 20 addon. Target the `20.0` branch for
+Odoo 20 changes and `19.0` for Odoo 19 changes.
 
 ## Scope and Principles
 
@@ -28,7 +29,7 @@ Use LOCAL_SETUP.md for canonical Odoo run/test commands in this repository.
 
 ## Coding Standards
 
-- Target Odoo 19 conventions.
+- Target the conventions for the destination Odoo series.
 - Python formatting and linting must pass Ruff.
 - Keep imports sorted (stdlib, third-party, Odoo, relative).
 - For user-facing model strings, use self.env._("...").

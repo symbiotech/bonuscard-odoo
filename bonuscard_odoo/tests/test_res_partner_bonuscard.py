@@ -57,12 +57,13 @@ class TestResPartnerBonuscard(TransactionCase):
                         "company_id": company.id,
                     }
                 )
-            payment_method_model = cls.env["pos.payment.method"]
-            values = {"name": "Bonuscard Test Cash", "journal_id": cash_journal.id}
-            # Odoo 19 derives the type from the journal; Odoo 20 requires it.
-            if payment_method_model._fields["type"].required:
-                values["type"] = cash_journal.type
-            payment_method = payment_method_model.create(values)
+            payment_method = cls.env["pos.payment.method"].create(
+                {
+                    "name": "Bonuscard Test Cash",
+                    "journal_id": cash_journal.id,
+                    "type": cash_journal.type,
+                }
+            )
         return cls.env["pos.config"].create(
             {
                 "name": "Bonuscard Test POS",

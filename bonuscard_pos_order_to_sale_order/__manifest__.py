@@ -1,6 +1,6 @@
 {
     "name": "Bonuscard POS Order To Sale Order",
-    "version": "19.0.1.0.0",
+    "version": "20.0.1.0.0",
     "category": "Point of Sale",
     "summary": "Finalize Bonuscard when POS creates a sale order.",
     "author": "symbiotech",
@@ -23,7 +23,8 @@
             "bonuscard_pos_order_to_sale_order/static/tests/unit/create_sale_order_ui_patch.test.js",
         ],
     },
-    "installable": True,
+    # OCA's pos_order_to_sale_order has not been ported to 20.0.
+    "installable": False,
     "application": False,
     "auto_install": True,
 }

@@ -17,8 +17,8 @@ Default user:    admin / admin
 ```
 
 Suggested placeholders:
-- Windows: `C:\dev\odoo\19.0`, `C:\dev\bonuscard_odoo`
-- Linux/macOS: `/home/you/dev/odoo/19.0`, `/home/you/dev/bonuscard_odoo`
+- Windows: `C:\dev\odoo\20.0`, `C:\dev\bonuscard_odoo`
+- Linux/macOS: `/home/you/dev/odoo/20.0`, `/home/you/dev/bonuscard_odoo`
 
 For Odoo 20.0, use the `20.0` source checkout, a separate virtual environment
 with that checkout's requirements, and a fresh database such as
@@ -34,40 +34,40 @@ For headless JavaScript tests, install Chrome or Chromium and add
 ```powershell
 cd <ODOO_SOURCE_PATH>
 & .\.venv\Scripts\activate.ps1
-python -m odoo -c odoo.conf -d bonuscard_dev -i bonuscard_odoo --without-demo=True --stop-after-init --addons-path "<ODOO_SOURCE_PATH>\odoo\addons,<ADDON_REPO_PATH>"
+python -m odoo -c odoo.conf -d bonuscard_dev -i bonuscard_odoo --without-demo=True --stop-after-init --addons-path "<ODOO_SOURCE_PATH>\odoo\addons,<ODOO_SOURCE_PATH>\addons,<ADDON_REPO_PATH>"
 ```
 
 ### Install & Test Addon (Linux/macOS Bash)
 ```bash
 cd <ODOO_SOURCE_PATH>
 source .venv/bin/activate
-python -m odoo -c odoo.conf -d bonuscard_dev -i bonuscard_odoo --without-demo=True --stop-after-init --addons-path "<ODOO_SOURCE_PATH>/odoo/addons,<ADDON_REPO_PATH>"
+python -m odoo -c odoo.conf -d bonuscard_dev -i bonuscard_odoo --without-demo=True --stop-after-init --addons-path "<ODOO_SOURCE_PATH>/odoo/addons,<ODOO_SOURCE_PATH>/addons,<ADDON_REPO_PATH>"
 ```
 
 ### Run Python Tests (Windows PowerShell)
 ```powershell
 cd <ODOO_SOURCE_PATH>
 & .\.venv\Scripts\activate.ps1
-python -m odoo -c odoo.conf -d bonuscard_dev --addons-path "<ODOO_SOURCE_PATH>\odoo\addons,<ADDON_REPO_PATH>" --test-tags bonuscard_odoo --stop-after-init
+python -m odoo -c odoo.conf -d bonuscard_dev --addons-path "<ODOO_SOURCE_PATH>\odoo\addons,<ODOO_SOURCE_PATH>\addons,<ADDON_REPO_PATH>" --test-tags "bonuscard_odoo,-bonuscard_integration" --stop-after-init
 ```
 
 #### If you changed model fields/views
 If you added/renamed fields, updated XML views, or modified data files, upgrade the module first so your database schema matches the code:
 
 ```powershell
-python -m odoo -c odoo.conf -d bonuscard_dev -u bonuscard_odoo --addons-path "<ODOO_SOURCE_PATH>\odoo\addons,<ADDON_REPO_PATH>" --stop-after-init
+python -m odoo -c odoo.conf -d bonuscard_dev -u bonuscard_odoo --addons-path "<ODOO_SOURCE_PATH>\odoo\addons,<ODOO_SOURCE_PATH>\addons,<ADDON_REPO_PATH>" --stop-after-init
 ```
 
 ### Run Python Tests (Linux/macOS Bash)
 ```bash
 cd <ODOO_SOURCE_PATH>
 source .venv/bin/activate
-python -m odoo -c odoo.conf -d bonuscard_dev --addons-path "<ODOO_SOURCE_PATH>/odoo/addons,<ADDON_REPO_PATH>" --test-tags bonuscard_odoo --stop-after-init
+python -m odoo -c odoo.conf -d bonuscard_dev --addons-path "<ODOO_SOURCE_PATH>/odoo/addons,<ODOO_SOURCE_PATH>/addons,<ADDON_REPO_PATH>" --test-tags "bonuscard_odoo,-bonuscard_integration" --stop-after-init
 ```
 
 #### If you changed model fields/views
 ```bash
-python -m odoo -c odoo.conf -d bonuscard_dev -u bonuscard_odoo --addons-path "<ODOO_SOURCE_PATH>/odoo/addons,<ADDON_REPO_PATH>" --stop-after-init
+python -m odoo -c odoo.conf -d bonuscard_dev -u bonuscard_odoo --addons-path "<ODOO_SOURCE_PATH>/odoo/addons,<ODOO_SOURCE_PATH>/addons,<ADDON_REPO_PATH>" --stop-after-init
 ```
 
 ### Run JS Unit Tests
