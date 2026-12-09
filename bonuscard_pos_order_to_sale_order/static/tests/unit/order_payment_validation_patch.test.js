@@ -33,6 +33,7 @@ function makeValidation({ fail = false } = {}) {
         },
         removePendingOrder: () => calls.push("dequeue"),
         forgetConvertedOrderFromIndexedDB: async () => calls.push("forget"),
+        _bonuscardPendingTransactionId: () => false,
         _applyBonuscardAuditAfterPayment: async (convertedOrder) => {
             expect(convertedOrder).toBe(order);
             expect(convertedOrder.uiState.saleOrderId).toBe(42);

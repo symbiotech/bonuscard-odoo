@@ -2,9 +2,13 @@
 
 import { describe, expect, test } from "@odoo/hoot";
 import { createSaleOrderFromPosWithBonuscardAudit } from "@bonuscard_pos_order_to_sale_order/js/create_sale_order_from_pos_patch";
+import { patchTranslations } from "@web/../tests/web_test_helpers";
 
-function makeConversion({ fail = false } = {}) {
+patchTranslations({});
+
+function makeConversion({ fail = false, pending = false, logFails = false } = {}) {
     const calls = [];
+    const warnings = [];
     const order = {
         uuid: "bridge-order",
         session_id: { id: 1 },
@@ -13,6 +17,23 @@ function makeConversion({ fail = false } = {}) {
     };
     const pos = {
         getOrder: () => order,
+        _bonuscardPendingTransactionId: () => pending && "pending-transaction",
+        data: {
+            async call(model, method, args) {
+                expect([model, method]).toEqual(["sale.order", "log_pending_bonuscard_from_pos"]);
+                expect(args).toEqual([1, order.uuid, "pending-transaction"]);
+                calls.push("diagnostic");
+                if (logFails) {
+                    throw new Error("Logging failed");
+                }
+                return true;
+            },
+        },
+        notification: {
+            add(message) {
+                warnings.push(message);
+            },
+        },
         _applyBonuscardAuditAfterPayment: async (convertedOrder) => {
             expect(convertedOrder).toBe(order);
             calls.push("audit");
@@ -35,7 +56,7 @@ function makeConversion({ fail = false } = {}) {
         },
     };
     const ui = { block() {}, unblock() {} };
-    return { pos, orm, ui, calls };
+    return { pos, orm, ui, calls, warnings };
 }
 
 describe("Bonuscard Actions → Create Sale Order", () => {
@@ -50,6 +71,23 @@ describe("Bonuscard Actions → Create Sale Order", () => {
         await expect(createSaleOrderFromPosWithBonuscardAudit(pos, orm, ui, "draft"))
             .rejects.toThrow("Creation failed");
         expect(calls).toEqual(["draft"]);
+    });
+
+    test("records the pending transaction before clearing the converted cart", async () => {
+        const { pos, orm, ui, calls, warnings } = makeConversion({ pending: true });
+        await createSaleOrderFromPosWithBonuscardAudit(pos, orm, ui, "confirmed");
+        expect(calls).toEqual(["confirmed", "audit", "diagnostic", "remove", "new"]);
+        expect(warnings[0].includes("sales order chatter")).toBe(true);
+    });
+
+    test("lets the cashier move on and displays the reference if logging fails", async () => {
+        const { pos, orm, ui, calls, warnings } = makeConversion({
+            pending: true,
+            logFails: true,
+        });
+        await createSaleOrderFromPosWithBonuscardAudit(pos, orm, ui, "confirmed");
+        expect(calls).toEqual(["confirmed", "audit", "diagnostic", "remove", "new"]);
+        expect(warnings[0].includes("pending-transaction")).toBe(true);
     });
 
     test("can audit a converted order without removing it", async () => {

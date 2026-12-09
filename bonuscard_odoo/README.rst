@@ -245,6 +245,8 @@ The POS integration supports:
 With the optional bridge installed, Customer Account and Actions → Create Sale
 Order conversions finalize or release an already-pending Bonuscard transaction
 after a successful conversion. They do not start a new Bonuscard validation.
+If settlement remains pending, the bridge records the transaction reference
+on the sales order for investigation and lets the cashier continue.
 
 ``FinalizePurchase`` runs in ``preSyncAllOrders`` so Bonuscard audit fields
 (``bonuscard_state``, ``bonuscard_finalized_at``, and related values) are

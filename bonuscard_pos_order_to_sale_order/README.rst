@@ -21,6 +21,12 @@ This module reuses Bonuscard's ``_applyBonuscardAuditAfterPayment``
 Neither path starts ValidatePurchase by itself; they only Finalize/release when
 a pending transaction already exists on the cart.
 
+If Bonuscard settlement cannot be confirmed after conversion, the sales order
+remains created and the cashier can continue. The bridge records the pending
+transaction reference in an internal note on the sales order for investigation.
+If the note cannot be saved, the cashier sees the reference to give to a manager.
+There is no automatic retry or replay from the sales order.
+
 Installation
 ============
 

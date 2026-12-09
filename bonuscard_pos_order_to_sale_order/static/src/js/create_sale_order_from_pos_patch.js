@@ -1,6 +1,7 @@
 /** @odoo-module **/
 
 import { createSaleOrderFromPos } from "@pos_order_to_sale_order/utils/create_sale_order_from_pos.esm";
+import { settleSaleOrderBonuscard } from "./settle_sale_order_bonuscard";
 
 /**
  * Actions → Create Sale Order removes the POS order after conversion, which
@@ -30,9 +31,7 @@ export async function createSaleOrderFromPosWithBonuscardAudit(
     await createSaleOrderFromPos(pos, orm, ui, orderState, {
         removeOrder: false,
     });
-    if (order && typeof pos._applyBonuscardAuditAfterPayment === "function") {
-        await pos._applyBonuscardAuditAfterPayment(order);
-    }
+    await settleSaleOrderBonuscard(pos, order);
     if (removeOrder && order) {
         pos.removeOrder(order);
         pos.addNewOrder();

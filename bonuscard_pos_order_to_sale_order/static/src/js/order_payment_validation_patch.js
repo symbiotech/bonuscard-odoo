@@ -3,6 +3,7 @@
 import OrderPaymentValidation from "@point_of_sale/app/utils/order_payment_validation";
 import "@pos_order_to_sale_order/app/utils/order_payment_validation.esm";
 import { patch } from "@web/core/utils/patch";
+import { settleSaleOrderBonuscard } from "./settle_sale_order_bonuscard";
 
 /**
  * OCA pos_order_to_sale_order converts fully Customer Account payments into a
@@ -16,7 +17,7 @@ patch(OrderPaymentValidation.prototype, {
         const wasConverted = Boolean(order.uiState.saleOrderConverted);
         const result = await super.convertSaleOrderFromPos(...arguments);
         if (result && order.uiState.saleOrderConverted && !wasConverted) {
-            await this.pos._applyBonuscardAuditAfterPayment(order);
+            await settleSaleOrderBonuscard(this.pos, order);
         }
         return result;
     },

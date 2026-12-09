@@ -10,6 +10,7 @@
     "data": [],
     "assets": {
         "point_of_sale._assets_pos": [
+            "bonuscard_pos_order_to_sale_order/static/src/js/settle_sale_order_bonuscard.js",
             "bonuscard_pos_order_to_sale_order/static/src/js/order_payment_validation_patch.js",
             "bonuscard_pos_order_to_sale_order/static/src/js/create_sale_order_from_pos_patch.js",
             "bonuscard_pos_order_to_sale_order/static/src/js/create_sale_order_ui_patch.js",

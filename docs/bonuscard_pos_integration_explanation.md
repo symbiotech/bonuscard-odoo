@@ -69,6 +69,7 @@ This document explains how the Bonuscard POS integration works in the `bonuscard
    - If the cancel fallback succeeds, the transaction fields are cleared and the backend audit state is stored as `failed`
    - If finalization and the cancel fallback both fail, the transaction fields are kept and a sticky warning is shown so the loyalty lock can be recovered manually
    - With the [companion bridge](../bonuscard_pos_order_to_sale_order/README.rst), Customer Account conversions settle the pending transaction after a new successful `OrderPaymentValidation.convertSaleOrderFromPos()` call, before Odoo shows the Feedback Screen. Actions → Create Sale Order settles it after creation and before removing the cart. Both paths reuse `_applyBonuscardAuditAfterPayment` without starting a new validation.
+   - If the conversion succeeded but settlement is still pending, the bridge records the transaction reference in an internal note on the sales order. If recording fails, it displays the reference to the cashier instead. It does not retry the sale or block the register.
 
 6. Cancel or rollback flows
    - `PosStore.onClickBackButton()` (only when the router's `currentScreen()` is `"PaymentScreen"`), `onDeleteOrder()`, `closePos()`, `addNewOrder()`, and `setOrder()` cancel pending Bonuscard transactions on the order being left behind.

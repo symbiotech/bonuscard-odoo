@@ -82,6 +82,7 @@ flowchart LR
     C -->|preSyncAllOrders before sync| H
     C -->|"Companion: successful convertSaleOrderFromPos"| H
     CO -->|"Companion: after creation, before cart removal"| H
+    H -->|"Companion: unresolved transaction reference"| SO["Internal note on the sales order"]
     H -->|transactionIdentifier + checkoutItems + remaining pending codes| M
     M -->|commit purchase| H
     H -->|finalize success persist audit on pos.order| C
