@@ -7,8 +7,10 @@
 
 Bonuscard Connector integrates Odoo POS with the Bonuscard API for loyalty and
 discount workflows. Use the `20.0` branch for Odoo 20 and the `19.0` branch for
-Odoo 19. The optional POS-to-Sales bridge is disabled on `20.0` until the OCA
-`pos_order_to_sale_order` dependency is available for that series.
+Odoo 19. The optional POS-to-Sales bridge on `20.0` requires the Odoo 20
+port of `pos_order_to_sale_order` from [symbiotech/pos#2](https://github.com/symbiotech/pos/pull/2).
+The [bridge setup guide](bonuscard_pos_order_to_sale_order/README.rst) explains
+which revision to use.
 
 ## Canonical Docs
 
@@ -66,7 +68,7 @@ Configuration and functional usage are documented in
 | Bulk partner prefetch (cron + manual) | Done |
 | Bonuscard audit fields on POS orders | Done |
 | ActivateDiscountCode | Done |
-| Companion: Finalize on POS → sale order | Available on `19.0` only |
+| Companion: Finalize on POS → sale order | Available with the matching POS-to-Sales dependency |
 | Sales report import | Planned |
 
 ## Development Setup

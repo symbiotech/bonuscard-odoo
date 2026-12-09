@@ -9,7 +9,6 @@ import { patchWithCleanup } from "@web/../tests/web_test_helpers";
 describe("bonuscard_pos_order_to_sale_order Create Sale Order UI patches", () => {
     test("one-shot CreateOrderButton routes through Bonuscard audit wrapper", async () => {
         const createCalls = [];
-        let stopped = false;
         let closed = false;
 
         applyBonuscardCreateSaleOrderUiPatches(patchWithCleanup, {
@@ -23,20 +22,17 @@ describe("bonuscard_pos_order_to_sale_order Create Sale Order UI patches", () =>
             pos: { config: {} },
             orm: {},
             ui: {},
-            props: {
-                close: () => {
-                    closed = true;
+            env: {
+                dialogData: {
+                    close: () => {
+                        closed = true;
+                    },
                 },
             },
         });
 
-        await button.onClick({
-            stopPropagation: () => {
-                stopped = true;
-            },
-        });
+        await button.onClick();
 
-        expect(stopped).toBe(true);
         expect(createCalls.length).toBe(1);
         expect(createCalls[0].orderState).toBe("confirmed");
         expect(closed).toBe(true);

@@ -3,98 +3,60 @@
 import { describe, expect, test } from "@odoo/hoot";
 import { createSaleOrderFromPosWithBonuscardAudit } from "@bonuscard_pos_order_to_sale_order/js/create_sale_order_from_pos_patch";
 
-function makePos({ order, applyAudit }) {
-    const calls = {
-        create: [],
-        audit: [],
-        remove: [],
-        addNew: 0,
+function makeConversion({ fail = false } = {}) {
+    const calls = [];
+    const order = {
+        uuid: "bridge-order",
+        session_id: { id: 1 },
+        getPartner: () => ({ id: 1 }),
+        getOrderlines: () => [],
     };
     const pos = {
         getOrder: () => order,
-        _applyBonuscardAuditAfterPayment: async (o) => {
-            calls.audit.push(o);
-            if (applyAudit) {
-                await applyAudit(o);
+        _applyBonuscardAuditAfterPayment: async (convertedOrder) => {
+            expect(convertedOrder).toBe(order);
+            calls.push("audit");
+        },
+        removeOrder: (removedOrder) => {
+            expect(removedOrder).toBe(order);
+            calls.push("remove");
+        },
+        addNewOrder: () => calls.push("new"),
+    };
+    const orm = {
+        async call(model, method, [data, state]) {
+            expect(model).toBe("sale.order");
+            expect(method).toBe("create_order_from_pos");
+            expect(data.uuid).toBe(order.uuid);
+            calls.push(state);
+            if (fail) {
+                throw new Error("Creation failed");
             }
         },
-        removeOrder: (o) => {
-            calls.remove.push(o);
-        },
-        addNewOrder: () => {
-            calls.addNew += 1;
-        },
     };
-    return { pos, calls };
+    const ui = { block() {}, unblock() {} };
+    return { pos, orm, ui, calls };
 }
 
-describe("bonuscard_pos_order_to_sale_order createSaleOrderFromPosWithBonuscardAudit", () => {
-    test("audits then removes the order after a successful create", async () => {
-        const order = { id: "order-1" };
-        const { pos, calls } = makePos({ order });
-        const createFn = async (_pos, _orm, _ui, orderState, options) => {
-            calls.create.push({ orderState, options });
-        };
-
-        await createSaleOrderFromPosWithBonuscardAudit(
-            pos,
-            {},
-            {},
-            "confirmed",
-            { createSaleOrderFromPosFn: createFn }
-        );
-
-        expect(calls.create.length).toBe(1);
-        expect(calls.create[0].orderState).toBe("confirmed");
-        expect(calls.create[0].options.removeOrder).toBe(false);
-        expect(calls.audit.length).toBe(1);
-        expect(calls.audit[0]).toBe(order);
-        expect(calls.remove.length).toBe(1);
-        expect(calls.remove[0]).toBe(order);
-        expect(calls.addNew).toBe(1);
+describe("Bonuscard Actions → Create Sale Order", () => {
+    test("audits after the Odoo 20 creation RPC and before cart removal", async () => {
+        const { pos, orm, ui, calls } = makeConversion();
+        await createSaleOrderFromPosWithBonuscardAudit(pos, orm, ui, "confirmed");
+        expect(calls).toEqual(["confirmed", "audit", "remove", "new"]);
     });
 
-    test("does not audit or remove when create fails", async () => {
-        const order = { id: "order-2" };
-        const { pos, calls } = makePos({ order });
-        const createFn = async () => {
-            throw new Error("create failed");
-        };
-
-        let thrown = false;
-        try {
-            await createSaleOrderFromPosWithBonuscardAudit(
-                pos,
-                {},
-                {},
-                "draft",
-                { createSaleOrderFromPosFn: createFn }
-            );
-        } catch (error) {
-            thrown = error.message === "create failed";
-        }
-
-        expect(thrown).toBe(true);
-        expect(calls.audit.length).toBe(0);
-        expect(calls.remove.length).toBe(0);
-        expect(calls.addNew).toBe(0);
+    test("leaves the cart and pending transaction alone when creation fails", async () => {
+        const { pos, orm, ui, calls } = makeConversion({ fail: true });
+        await expect(createSaleOrderFromPosWithBonuscardAudit(pos, orm, ui, "draft"))
+            .rejects.toThrow("Creation failed");
+        expect(calls).toEqual(["draft"]);
     });
 
-    test("skips removeOrder when options.removeOrder is false", async () => {
-        const order = { id: "order-3" };
-        const { pos, calls } = makePos({ order });
-        const createFn = async () => {};
-
-        await createSaleOrderFromPosWithBonuscardAudit(
-            pos,
-            {},
-            {},
-            "invoiced",
-            { removeOrder: false, createSaleOrderFromPosFn: createFn }
-        );
-
-        expect(calls.audit.length).toBe(1);
-        expect(calls.remove.length).toBe(0);
-        expect(calls.addNew).toBe(0);
+    test("can audit a converted order without removing it", async () => {
+        const { pos, orm, ui, calls } = makeConversion();
+        await createSaleOrderFromPosWithBonuscardAudit(pos, orm, ui, "invoiced", {
+            removeOrder: false,
+        });
+        expect(calls).toEqual(["invoiced", "audit"]);
     });
 });

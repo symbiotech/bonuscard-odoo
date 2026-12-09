@@ -24,7 +24,10 @@ For Odoo 20.0, use the `20.0` source checkout, a separate virtual environment
 with that checkout's requirements, and a fresh database such as
 `bonuscard_dev_20`. Include both `<ODOO_SOURCE_PATH>/odoo/addons` and
 `<ODOO_SOURCE_PATH>/addons` in `--addons-path` when using a source checkout.
-Install `bonuscard_odoo` only; the optional POS-to-Sales bridge remains on 19.0.
+For the core addon, install `bonuscard_odoo` alone. To test the optional
+[POS-to-Sales bridge](bonuscard_pos_order_to_sale_order/README.rst), add the
+pinned dependency checkout to `--addons-path`, install
+`bonuscard_pos_order_to_sale_order`, and include that module in `--test-tags`.
 For headless JavaScript tests, install Chrome or Chromium and add
 `websocket-client` to the Odoo virtual environment.
 

@@ -32,6 +32,7 @@ Features
 * Activate discount codes from the POS Actions menu (``ActivateDiscountCode``), with purchase-time fallback when a code cannot be pre-registered
 * Automatic discount application in POS after validation
 * Bonuscard audit fields stored on POS orders (validated/finalized/skipped/failed), even when discount is 0
+* Optional POS-to-Sales bridge to settle a pending Bonuscard transaction after successful sale-order conversion
 * Product catalog status on ``product.product`` to control which lines are sent to Bonuscard
 * Bulk list actions to mark products as in or not in the Bonuscard catalog
 * Scheduled + manual bulk prefetch of Bonuscard customer links (phone → email → optional name fallback) to reduce POS lookup requests
@@ -40,7 +41,8 @@ Installation
 ============
 
 This branch targets Odoo 20.0. Use the ``19.0`` branch for Odoo 19.
-The optional POS-to-Sales bridge is not installable on this branch.
+The optional POS-to-Sales bridge requires the Odoo 20 port of
+``pos_order_to_sale_order``. See the companion README for the dependency revision.
 
 1. Add this repository to your Odoo addons path.
 2. Restart Odoo and update the module list.
@@ -240,8 +242,9 @@ The POS integration supports:
 * ``CancelPurchase`` when the order is aborted, the customer is changed, the
   order is deleted, or the POS session is closed
 
-Finalization when converting a POS order to a sale order requires the
-POS-to-Sales bridge, which is available on ``19.0`` only.
+With the optional bridge installed, Customer Account and Actions → Create Sale
+Order conversions finalize or release an already-pending Bonuscard transaction
+after a successful conversion. They do not start a new Bonuscard validation.
 
 ``FinalizePurchase`` runs in ``preSyncAllOrders`` so Bonuscard audit fields
 (``bonuscard_state``, ``bonuscard_finalized_at``, and related values) are

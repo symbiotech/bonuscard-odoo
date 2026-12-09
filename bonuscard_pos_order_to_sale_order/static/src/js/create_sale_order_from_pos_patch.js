@@ -17,8 +17,6 @@ import { createSaleOrderFromPos } from "@pos_order_to_sale_order/utils/create_sa
  * @param {string} orderState
  * @param {Object} [options]
  * @param {Boolean} [options.removeOrder=true]
- * @param {Function} [options.createSaleOrderFromPosFn=createSaleOrderFromPos]
- *        Injectable for unit tests.
  */
 export async function createSaleOrderFromPosWithBonuscardAudit(
     pos,
@@ -27,14 +25,9 @@ export async function createSaleOrderFromPosWithBonuscardAudit(
     orderState,
     options = {}
 ) {
-    const {
-        removeOrder = true,
-        createSaleOrderFromPosFn = createSaleOrderFromPos,
-        ...ocaOptions
-    } = options;
+    const { removeOrder = true } = options;
     const order = pos.getOrder();
-    await createSaleOrderFromPosFn(pos, orm, ui, orderState, {
-        ...ocaOptions,
+    await createSaleOrderFromPos(pos, orm, ui, orderState, {
         removeOrder: false,
     });
     if (order && typeof pos._applyBonuscardAuditAfterPayment === "function") {
